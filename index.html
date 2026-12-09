@@ -411,15 +411,15 @@
       &#128200; <b>分量后（仅欧洲大区）</b>→ 西葡／意大利／法国／东欧四个区域带「<span class="allocbadge">含分量</span>」标记，其<b>已开票</b>为<b>分量后</b>金额：西葡扣减西班牙分量、意大利／法国／东欧加计分量（分量随开票推进每日重算，口径与「西班牙分量看板」一致）。<b>悬浮该数字</b>可看「分量前／分量金额／分量后」（扣减为红、加计为绿）；<b>完成度与缺口均按分量后计算</b>。国家及地区、VAD（客户）行仍为原始开票口径，不做分量拆解；年度目标不受分量影响。</div>
   </div>
 
-  <div class="panel" id="areaDetail" style="display:none;border-color:#bfdbfe">
+  <div class="panel" id="areaDetail" style="border-color:#bfdbfe"><!-- 2026-12-09 runjie：走势面板常驻，不再点击才出现 -->
     <div class="adhead">
       <h2 id="adTitle">&ndash;</h2>
       <a id="allocLink" class="alloclink" href="https://jiejie077.github.io/spain-alloc-dashboard/" target="_blank" rel="noopener" title="打开「西班牙分量看板」：分量计划 / 实际分量 / 待分量 完整明细"><span>&#128279;</span> 开票分量看板</a>
     </div>
     <p class="desc" id="adDesc"></p>
     <div class="chips">
-      <span class="chip active" id="chipQ" data-mode="q">按季度</span>
-      <span class="chip" id="chipM" data-mode="m">按月度</span>
+      <span class="chip" id="chipQ" data-mode="q">按季度</span>
+      <span class="chip active" id="chipM" data-mode="m">按月度</span>
       <span style="font-size:11.5px;color:#94a3b8;align-self:center" id="adHint">（当前：区域维度 · 季度／月度在此切换）</span>
     </div>
     <div class="admeta" id="adMeta"></div>
@@ -968,7 +968,7 @@ function curPeriodProgress(row){
   return '';
 }
 
-let curReg=null, curArea=null, curCountry=null, curVad=null, adMode='q', adChart=null;
+let curReg=null, curArea=null, curCountry=null, curVad=null, adMode='m', adChart=null;
 
 /* 已到达的期间数：以全局最后一个有数据的月份为界，末尾连续的 0 视为「尚未到达」 */
 function arrivedLen(){
@@ -1264,7 +1264,7 @@ function markSel(){
 /* 点区域名／总计名：仅在下方展示该维度走势（国家行改由灰色开关控制） */
 function onAreaClick(rg, name){
   if(!(curReg===rg && curArea===name && !curCountry)){
-    curReg=rg; curArea=name; curCountry=null; curVad=null; adMode='q';
+    curReg=rg; curArea=name; curCountry=null; curVad=null; adMode='m';
   }
   renderAreaDetail(); markSel();
   document.getElementById('areaDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -1273,7 +1273,7 @@ function onAreaClick(rg, name){
 /* 点国家名：走势图切换为该国家（国家维度不展示占比列） */
 function onCountryClick(rg, area, country){
   if(!(curReg===rg && curArea===area && curCountry===country && !curVad)){
-    curReg=rg; curArea=area; curCountry=country; curVad=null; adMode='q';
+    curReg=rg; curArea=area; curCountry=country; curVad=null; adMode='m';
   }
   renderAreaDetail(); markSel();
   document.getElementById('areaDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -1282,7 +1282,7 @@ function onCountryClick(rg, area, country){
 /* 点VAD名：走势图切换为该国家下的该 VAD（VAD 维度无年度目标，不展示占比列） */
 function onVadClick(rg, area, country, vad){
   if(!(curReg===rg && curArea===area && curCountry===country && curVad===vad)){
-    curReg=rg; curArea=area; curCountry=country; curVad=vad; adMode='q';
+    curReg=rg; curArea=area; curCountry=country; curVad=vad; adMode='m';
   }
   renderAreaDetail(); markSel();
   document.getElementById('areaDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -1453,11 +1453,15 @@ tabsEl.innerHTML='<div class="rttl">选择大区 · 切换右侧进度图</div>'
 tabsEl.querySelectorAll('.rtab').forEach(t=>t.onclick=()=>{
   tabsEl.querySelectorAll('.rtab').forEach(x=>x.classList.remove('active'));
   t.classList.add('active');
-  curReg=null; curArea=null; curCountry=null; curVad=null; adMode='q';
-  document.getElementById('areaDetail').style.display='none';
+  /* 走势面板常驻（2026-12-09 runjie）：切大区时面板跟随显示该大区 · 总计，期间模式保持当前选择 */
+  curReg=t.dataset.r; curArea='__TOTAL__'; curCountry=null; curVad=null;
   renderArea(t.dataset.r);
+  renderAreaDetail(); markSel();
 });
 renderArea(regions[0]);
+/* 走势面板常驻：首次打开即展示「当前大区 · 总计 · 按月度」，无需点击 */
+curReg=regions[0]; curArea='__TOTAL__'; curCountry=null; curVad=null; adMode='m';
+renderAreaDetail(); markSel();
 
 /* ===== 四大区汇总表 ===== */
 const stb=document.querySelector('#sumTable tbody');
